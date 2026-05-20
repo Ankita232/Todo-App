@@ -1,98 +1,168 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  FlatList,
+} from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+export default function Index() {
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+  const [task, setTask] = useState("");
+  const [todo, setTodo] = useState([]);
+  const [storeIndex, setStoreIndex] = useState(-1);
+
+  const handleTaskChange = (text) => {
+    setTask(text);
+  };
+
+  const addTask = () => {
+    todo.push(task);
+    setTodo([...todo]);
+    setTask("");
+  };
+
+  const editTask = (index) => {
+    setTask(todo[index]);
+    setStoreIndex(index);
+  };
+
+  const deleteTask = (index) => {
+    todo.splice(index, 1);
+    setTodo([...todo]);
+  };
+
+  const updateTask = () => {
+    todo[storeIndex] = task;
+    setTodo([...todo]);
+    setTask("");
+    setStoreIndex(-1);
+  };
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <View style={styles.container}>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+      <Text style={styles.heading}>Todo App</Text>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <TextInput
+        placeholder="Enter Task"
+        value={task}
+        onChangeText={handleTaskChange}
+        style={styles.input}
+      />
+      {storeIndex ==-1 && <TouchableOpacity style={styles.addBtn} onPress={addTask}>
+      <Text style={styles.btnText}>Add</Text>
+      </TouchableOpacity>}
+    {storeIndex !=-1 && <TouchableOpacity style={styles.updateBtn} onPress={updateTask}>
+      <Text style={styles.btnText}>Update</Text>
+      </TouchableOpacity>}
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+      <FlatList
+        data={todo}
+        renderItem={({ item, index }) => (
+          <View style={styles.todoBox}>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+            <Text style={styles.todoText}>
+              {index} - {item}
+            </Text>
+
+            <View style={styles.btnContainer}>
+
+              <TouchableOpacity
+                style={styles.editBtn}
+                onPress={() => editTask(index)}
+              >
+                <Text style={styles.btnText}>Edit</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.deleteBtn}
+                onPress={() => deleteTask(index)}
+              >
+                <Text style={styles.btnText}>Delete</Text>
+              </TouchableOpacity>
+
+            </View>
+
+          </View>
+        )}
+      />
+
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    padding: 20,
+    marginTop: 50,
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
+
+  heading: {
+    fontSize: 30,
+    fontWeight: 'bold',
     textAlign: 'center',
+    marginBottom: 20,
   },
-  code: {
-    textTransform: 'uppercase',
+
+  input: {
+    borderWidth: 1,
+    borderColor: '#000',
+    padding: 10,
+    borderRadius: 5,
+    marginBottom: 15,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+
+  addBtn: {
+    backgroundColor: 'green',
+    padding: 12,
+    borderRadius: 5,
+    alignItems: 'center',
   },
+
+  updateBtn: {
+    backgroundColor: 'orange',
+    padding: 12,
+    borderRadius: 5,
+    alignItems: 'center',
+  },
+
+  btnText: {
+    color: '#fff',
+    fontWeight: 'bold',
+  },
+
+  todoBox: {
+    backgroundColor: '#eee',
+    padding: 10,
+    borderRadius: 5,
+    marginTop: 15,
+  },
+
+  todoText: {
+    fontSize: 18,
+    marginBottom: 10,
+  },
+
+  btnContainer: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+
+  editBtn: {
+    backgroundColor: 'blue',
+    padding: 10,
+    borderRadius: 5,
+  },
+
+  deleteBtn: {
+    backgroundColor: 'red',
+    padding: 10,
+    borderRadius: 5,
+  },
+
 });
